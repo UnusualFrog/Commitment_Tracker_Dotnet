@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS owners;
+
+CREATE TABLE owners (
+	id INTEGER PRIMARY KEY,
+	name TEXT,
+	department TEXT
+)
