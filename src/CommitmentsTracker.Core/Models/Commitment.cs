@@ -9,7 +9,7 @@ public class Commitment
     public string Title {get;set;} = String.Empty;
     public string Status {get;set;} = String.Empty;
     public DateTime DueDate {get;set;}
-    public string OwnerID {get;set;} = String.Empty;
+    public int OwnerID {get;set;}
 
     public bool IsOverDue()
     {
