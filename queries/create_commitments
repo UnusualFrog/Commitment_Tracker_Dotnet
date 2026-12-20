@@ -1,0 +1,11 @@
+DROP TABLE IF EXISTS commitments;
+
+CREATE TABLE commitments (
+	id INTEGER PRIMARY KEY,
+	title TEXT,
+	status TEXT,
+	dueDate TEXT,
+	ownerID INTEGER NOT NULL,
+	FOREIGN KEY (ownerID)
+		REFERENCES owners (id)
+)

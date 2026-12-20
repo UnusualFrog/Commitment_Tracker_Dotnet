@@ -1,0 +1,5 @@
+INSERT INTO owners (name, department)
+	VALUES 	("Jane Goodall", "Monkey Business"),
+			("Johnny Guitar", "Music"),
+			("Micheal Evil", "Sales"),
+			("Lenora Betterbe", "Food Services")
