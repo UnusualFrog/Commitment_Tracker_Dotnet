@@ -22,3 +22,13 @@ foreach (var commitment in commitments)
 {
     Console.WriteLine(commitment.Title);
 }
+
+Commitment result = await repository.GetByIDAsync(2, CancellationToken.None);
+Console.WriteLine(result.Title);
+
+await repository.AddAsync(new(){
+    Title = "Make lots of Money",
+    Status = "In Progress",
+    DueDate = new DateTime(2027, 01, 01),
+    OwnerID = 3
+}, CancellationToken.None);
