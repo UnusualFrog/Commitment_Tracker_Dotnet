@@ -1,6 +1,24 @@
-﻿using CommitmentsTracker.Core.Models;
+﻿using CommitmentsTracker.Core.Data;
+using CommitmentsTracker.Core.Models;
 
-Console.WriteLine("Hello, World!");
-Commitment commitment = new Commitment();
-commitment.Title = "Yummy snacks for everyone!";
-Console.WriteLine(commitment.Title);
+Console.WriteLine("Welcome to Commitment Tracker!");
+
+// Verifying running directory
+Console.WriteLine(
+    $"Working directory: {Directory.GetCurrentDirectory()}");
+
+string connection_string =
+    "Data Source=../../CommitmentsTracker.db";
+
+
+// Create an instance of the repository for retrieving data, type defined as interface for easy switching of implementations
+ICommitmentRepository repository = new CommitmentRepository(connection_string);
+
+// Get all commitments in a list
+List<Commitment> commitments = await repository.GetAllAsync(CancellationToken.None);
+
+// Loop through each retrieved commitment and log its title
+foreach (var commitment in commitments)
+{
+    Console.WriteLine(commitment.Title);
+}
