@@ -31,8 +31,11 @@ async static Task GetByIDSQL(int ID)
     // Get commitment by ID
     Commitment commitment = await repository.GetByIDAsync(ID, CancellationToken.None);
 
-    // Loop through each retrieved commitment and log its title
-    Console.WriteLine($"Record Retrieved at ID {ID}: " + commitment.Title);
+    if (commitment != null)
+    {
+        Console.WriteLine($"Record Retrieved at ID {ID}: " + commitment.Title);
+    }
+    
 }
 
 async static Task AddNewRecordSQL(string newTitle, string newStatus, string newDueDate, string newOwnerID, string newPriority)
