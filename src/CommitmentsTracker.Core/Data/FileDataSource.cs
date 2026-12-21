@@ -12,15 +12,30 @@ public class FileDataSource(string filepath) : IDataSource
     private readonly string _filepath = filepath;
     public async Task<List<Commitment>> LoadAsync(CancellationToken cancellationToken)
     {
-        // Read raw JSON
-        string json = await File.ReadAllTextAsync(_filepath, cancellationToken);
+        List<Commitment> commitments = [];
 
-        var options = new JsonSerializerOptions
+        try
         {
-          PropertyNameCaseInsensitive = true  
-        };
+            // Read raw JSON
+            string json = await File.ReadAllTextAsync(_filepath, cancellationToken);
+
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            commitments = JsonSerializer.Deserialize<List<Commitment>>(json, options) ?? [];
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("Failed to read JSON file");
+        } catch (Exception)
+        {
+            Console.WriteLine("Failed to parse JSON file");
+        }
+
 
         // Convert JSON data to objects
-        return JsonSerializer.Deserialize<List<Commitment>>(json, options) ?? [];
+        return commitments;
     }
 }

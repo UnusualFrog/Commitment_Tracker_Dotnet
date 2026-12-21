@@ -1,7 +1,6 @@
 ﻿using CommitmentsTracker.Core.Data;
 using CommitmentsTracker.Core.Models;
 
-
 async static Task GetAllSQL()
 {
     string connection_string =
@@ -31,8 +30,11 @@ async static Task GetByIDSQL(int ID)
     // Get commitment by ID
     Commitment commitment = await repository.GetByIDAsync(ID, CancellationToken.None);
 
-    // Loop through each retrieved commitment and log its title
-    Console.WriteLine($"Record Retrieved at ID {ID}: " + commitment.Title);
+    if (commitment != null)
+    {
+        Console.WriteLine($"Record Retrieved at ID {ID}: " + commitment.Title);
+    }
+
 }
 
 async static Task AddNewRecordSQL(string newTitle, string newStatus, string newDueDate, string newOwnerID, string newPriority)
@@ -43,16 +45,34 @@ async static Task AddNewRecordSQL(string newTitle, string newStatus, string newD
     // Create an instance of the repository for retrieving data, type defined as interface for easy switching of implementations
     ICommitmentRepository repository = new CommitmentRepository(connection_string);
 
-    await repository.AddAsync(
-        new Commitment()
+    try
+    {
+        if (string.IsNullOrEmpty(newTitle) || string.IsNullOrEmpty(newStatus) || string.IsNullOrEmpty(newDueDate) || string.IsNullOrEmpty(newOwnerID) || string.IsNullOrEmpty(newPriority))
         {
-            Title = newTitle,
-            Status = newStatus,
-            DueDate = DateTime.Parse(newDueDate),
-            OwnerID = int.Parse(newOwnerID),
-            Priority = newPriority
-        },
-        CancellationToken.None);
+            throw new InvalidCommitment();
+        }
+
+        DateTime result;
+        if (!DateTime.TryParse(newDueDate, out result)) {
+            throw new InvalidCommitment();
+        }
+
+        await repository.AddAsync(
+            new Commitment()
+            {
+                Title = newTitle,
+                Status = newStatus,
+                DueDate = DateTime.Parse(newDueDate),
+                OwnerID = int.Parse(newOwnerID),
+                Priority = newPriority
+            },
+            CancellationToken.None);
+    }
+    catch (InvalidCommitment)
+    {
+        Console.WriteLine("Error: Invalid data entered for new commitment");
+    }
+
 }
 
 async static Task ReadJson()
@@ -63,7 +83,7 @@ async static Task ReadJson()
 
     foreach (Commitment commitment in result)
     {
-       Console.WriteLine(commitment.Title); 
+        Console.WriteLine(commitment.Title);
     }
 }
 
@@ -90,8 +110,8 @@ async static Task GetAllData()
 
     // Create tasks 
     Task t1 = Task.Run(() => repository.GetAllAsync(cancel.Token));
-    Task t2 = Task.Run(() =>  file.LoadAsync(cancel.Token));
-    Task t3 = Task.Run(() =>  ds.LoadAsync(cancel.Token));
+    Task t2 = Task.Run(() => file.LoadAsync(cancel.Token));
+    Task t3 = Task.Run(() => ds.LoadAsync(cancel.Token));
 
     Task t = Task.WhenAll(t1, t2, t3);
 
@@ -103,10 +123,11 @@ async static Task GetAllData()
     }
     catch
     {
-        if(t.Status == TaskStatus.RanToCompletion)
+        if (t.Status == TaskStatus.RanToCompletion)
         {
             Console.WriteLine("Successfully read all data");
-        } else
+        }
+        else
         {
             Console.WriteLine("ERROR: Process timed out");
         }
