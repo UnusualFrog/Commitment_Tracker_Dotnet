@@ -19,8 +19,6 @@ public class FileDataSource(string filepath) : IDataSource
         {
           PropertyNameCaseInsensitive = true  
         };
-        
-        Console.WriteLine(json);
 
         // Convert JSON data to objects
         return JsonSerializer.Deserialize<List<Commitment>>(json, options) ?? [];
