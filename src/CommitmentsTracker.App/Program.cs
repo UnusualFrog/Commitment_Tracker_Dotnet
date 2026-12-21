@@ -55,7 +55,8 @@ async static Task AddNewRecordSQL(string newTitle, string newStatus, string newD
         }
 
         DateTime result;
-        if (!DateTime.TryParse(newDueDate, out result)) {
+        if (!DateTime.TryParse(newDueDate, out result))
+        {
             throw new InvalidCommitment();
         }
 
