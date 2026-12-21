@@ -11,6 +11,8 @@ public class Commitment
     public DateTime DueDate {get;set;}
     public int OwnerID {get;set;}
 
+    public string Priority {get;set;} = String.Empty;
+
     public bool IsOverDue()
     {
         return DueDate < DateTime.Now && Status != "Completed";

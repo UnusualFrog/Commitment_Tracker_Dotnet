@@ -35,7 +35,7 @@ async static Task GetByID(int ID)
     Console.WriteLine($"Record Retrieved at ID {ID}: " + commitment.Title);
 }
 
-async static Task AddNewRecord(string newTitle, string newStatus, string newDueDate, string newOwnerID)
+async static Task AddNewRecord(string newTitle, string newStatus, string newDueDate, string newOwnerID, string newPriority)
 {
     string connection_string =
         "Data Source=../../CommitmentsTracker.db";
@@ -49,7 +49,8 @@ async static Task AddNewRecord(string newTitle, string newStatus, string newDueD
             Title = newTitle,
             Status = newStatus,
             DueDate = DateTime.Parse(newDueDate),
-            OwnerID = int.Parse(newOwnerID)
+            OwnerID = int.Parse(newOwnerID),
+            Priority = newPriority
         },
         CancellationToken.None);
 }
@@ -109,8 +110,10 @@ while (userInput != -1)
                 string newDueDate = Console.ReadLine();
                 Console.WriteLine("Enter an owner ID: ");
                 string newOwnerID = Console.ReadLine();
+                Console.WriteLine("Enter an priority: ");
+                string newPriority = Console.ReadLine();
 
-                await AddNewRecord(newTitle, newStatus, newDueDate, newOwnerID);
+                await AddNewRecord(newTitle, newStatus, newDueDate, newOwnerID, newPriority);
                 break;
         }
 

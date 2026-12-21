@@ -38,6 +38,7 @@ public class CommitmentRepository(string connectionString) : ICommitmentReposito
                 Status = reader.GetString(2),
                 DueDate = reader.GetDateTime(3),
                 OwnerID = reader.GetInt32(4),
+                Priority = reader.GetString(5)
             });
         }
 
@@ -67,7 +68,8 @@ public class CommitmentRepository(string connectionString) : ICommitmentReposito
             Title = reader.GetString(1),
             Status = reader.GetString(2),
             DueDate = reader.GetDateTime(3),
-            OwnerID = reader.GetInt32(4)
+            OwnerID = reader.GetInt32(4),
+            Priority = reader.GetString(5)
         };
 
         return found_commitment;
@@ -81,11 +83,12 @@ public class CommitmentRepository(string connectionString) : ICommitmentReposito
         await connection.OpenAsync(cancellationToken);
 
         var command = connection.CreateCommand();
-        command.CommandText = "INSERT INTO commitments (title, status, dueDate, ownerID) VALUES ($title, $status, $dueDate, $ownerID)";
+        command.CommandText = "INSERT INTO commitments (title, status, dueDate, ownerID, priority) VALUES ($title, $status, $dueDate, $ownerID, $priority)";
         command.Parameters.AddWithValue("$title", newCommitment.Title);
         command.Parameters.AddWithValue("$status", newCommitment.Status);
         command.Parameters.AddWithValue("$dueDate", newCommitment.DueDate);
         command.Parameters.AddWithValue("$ownerID", newCommitment.OwnerID);
+        command.Parameters.AddWithValue("$priority", newCommitment.Priority);
 
 
         using var reader = await command.ExecuteReaderAsync(cancellationToken);
