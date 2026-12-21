@@ -2,7 +2,7 @@
 using CommitmentsTracker.Core.Models;
 
 
-async static void GetAll()
+async static Task GetAll()
 {
     string connection_string =
         "Data Source=../../CommitmentsTracker.db";
@@ -14,13 +14,13 @@ async static void GetAll()
     List<Commitment> commitments = await repository.GetAllAsync(CancellationToken.None);
 
     // Loop through each retrieved commitment and log its title
-    for (int i = 0; i <= commitments.Count -1; i++)
+    for (int i = 0; i <= commitments.Count - 1; i++)
     {
         Console.WriteLine($"Record {i}: " + commitments[i].Title);
     }
 }
 
-async static void GetByID(int ID)
+async static Task GetByID(int ID)
 {
     string connection_string =
         "Data Source=../../CommitmentsTracker.db";
@@ -35,10 +35,24 @@ async static void GetByID(int ID)
     Console.WriteLine($"Record Retrieved at ID {ID}: " + commitment.Title);
 }
 
-async static void AddNewRecord()
+async static Task AddNewRecord(string newTitle, string newStatus, string newDueDate, string newOwnerID, string newPriority)
 {
     string connection_string =
         "Data Source=../../CommitmentsTracker.db";
+
+    // Create an instance of the repository for retrieving data, type defined as interface for easy switching of implementations
+    ICommitmentRepository repository = new CommitmentRepository(connection_string);
+
+    await repository.AddAsync(
+        new Commitment()
+        {
+            Title = newTitle,
+            Status = newStatus,
+            DueDate = DateTime.Parse(newDueDate),
+            OwnerID = int.Parse(newOwnerID),
+            Priority = newPriority
+        },
+        CancellationToken.None);
 }
 
 // Verifying running directory
@@ -67,7 +81,7 @@ while (userInput != -1)
                 break;
             case 1:
                 Console.WriteLine("Reading all records...");
-                GetAll();
+                await GetAll();
                 break;
             case 2:
                 int user_id = 0;
@@ -77,7 +91,7 @@ while (userInput != -1)
                     if (int.TryParse(Console.ReadLine(), out user_id))
                     {
                         Console.WriteLine("Searching for commitment with ID: " + user_id + "...");
-                        GetByID(user_id);
+                        await GetByID(user_id);
                         user_id = -1;
                     }
                     else
@@ -87,7 +101,19 @@ while (userInput != -1)
                 }
                 break;
             case 3:
-                AddNewRecord();
+                Console.WriteLine("Creating a new commitment...");
+                Console.WriteLine("Enter a title: ");
+                string newTitle = Console.ReadLine();
+                Console.WriteLine("Enter a status: ");
+                string newStatus = Console.ReadLine();
+                Console.WriteLine("Enter a due date: ");
+                string newDueDate = Console.ReadLine();
+                Console.WriteLine("Enter an owner ID: ");
+                string newOwnerID = Console.ReadLine();
+                Console.WriteLine("Enter an priority: ");
+                string newPriority = Console.ReadLine();
+
+                await AddNewRecord(newTitle, newStatus, newDueDate, newOwnerID, newPriority);
                 break;
         }
 
