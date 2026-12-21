@@ -1,5 +1,7 @@
-﻿using CommitmentsTracker.Core.Data;
+﻿using System.Dynamic;
+using CommitmentsTracker.Core.Data;
 using CommitmentsTracker.Core.Models;
+using CommitmentsTracker.Core.Services;
 
 async static Task GetAllSQL()
 {
@@ -135,6 +137,57 @@ async static Task GetAllData()
 
 }
 
+async static Task GetOverDue()
+{
+    string connection_string =
+        "Data Source=../../CommitmentsTracker.db";
+
+    // Create an instance of the repository for retrieving data, type defined as interface for easy switching of implementations
+    ICommitmentRepository repository = new CommitmentRepository(connection_string);
+
+    // Get all commitments in a list
+    List<Commitment> commitments = await repository.GetAllAsync(CancellationToken.None);
+
+    CommitmentQueries query = new();
+
+    CommitmentQueries.GetOverDueItems(commitments);
+
+}
+
+async static Task GetGrouped()
+{
+    string connection_string =
+        "Data Source=../../CommitmentsTracker.db";
+
+    // Create an instance of the repository for retrieving data, type defined as interface for easy switching of implementations
+    ICommitmentRepository repository = new CommitmentRepository(connection_string);
+
+    // Get all commitments in a list
+    List<Commitment> commitments = await repository.GetAllAsync(CancellationToken.None);
+
+    CommitmentQueries query = new();
+
+    CommitmentQueries.GetGrouped(commitments);
+
+}
+
+async static Task SortDate()
+{
+    string connection_string =
+        "Data Source=../../CommitmentsTracker.db";
+
+    // Create an instance of the repository for retrieving data, type defined as interface for easy switching of implementations
+    ICommitmentRepository repository = new CommitmentRepository(connection_string);
+
+    // Get all commitments in a list
+    List<Commitment> commitments = await repository.GetAllAsync(CancellationToken.None);
+
+    CommitmentQueries query = new();
+
+    CommitmentQueries.SortDueDate(commitments);
+
+}
+
 // Verifying running directory
 Console.WriteLine(
     $"Working directory: {Directory.GetCurrentDirectory()}");
@@ -150,8 +203,11 @@ while (userInput != -1)
     Console.WriteLine("4. Load from JSON data");
     Console.WriteLine("5. Load from fake data");
     Console.WriteLine("6. Get all Data");
+    Console.WriteLine("7. Get overdue commitments");
+    Console.WriteLine("8. Get commitments by owner");
+    Console.WriteLine("9. Sort commitments by due date");
     Console.WriteLine("");
-    Console.WriteLine("Please enter a selection between 0-5: ");
+    Console.WriteLine("Please enter a selection between 0-10: ");
     if (int.TryParse(Console.ReadLine(), out userInput))
     {
         Console.WriteLine("You Chose " + userInput);
@@ -209,6 +265,18 @@ while (userInput != -1)
             case 6:
                 Console.WriteLine("Doing all tasks...");
                 await GetAllData();
+                break;
+            case 7:
+                Console.WriteLine("Getting Overdue Items...");
+                await GetOverDue();
+                break;
+            case 8:
+                Console.WriteLine("Getting grouped commitments...");
+                await GetGrouped();
+                break;
+            case 9:
+                Console.WriteLine("Sorting  commitments...");
+                await SortDate();
                 break;
         }
 
