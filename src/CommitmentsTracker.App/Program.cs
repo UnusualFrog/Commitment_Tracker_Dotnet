@@ -61,7 +61,17 @@ async static Task ReadJson()
     FileDataSource file = new(filepath);
     List<Commitment> result = await file.LoadAsync(CancellationToken.None);
 
-    Console.WriteLine(result);
+    foreach (Commitment commitment in result)
+    {
+       Console.WriteLine(commitment.Title); 
+    }
+}
+
+async static Task ReadFakeData()
+{
+    FakeDataSource ds = new();
+    List<Commitment> fake_data = await ds.LoadAsync(CancellationToken.None);
+    Console.WriteLine(fake_data[0].Title);
 }
 
 // Verifying running directory
@@ -76,8 +86,10 @@ while (userInput != -1)
     Console.WriteLine("1. Get All Commitments");
     Console.WriteLine("2. Get Commitment by ID");
     Console.WriteLine("3. Add New Commitments");
+    Console.WriteLine("4. Load from JSON data");
+    Console.WriteLine("5. Load from fake data");
     Console.WriteLine("");
-    Console.WriteLine("Please enter a selection between 0-3: ");
+    Console.WriteLine("Please enter a selection between 0-5: ");
     if (int.TryParse(Console.ReadLine(), out userInput))
     {
         Console.WriteLine("You Chose " + userInput);
@@ -127,6 +139,10 @@ while (userInput != -1)
             case 4:
                 Console.WriteLine("Reading from JSON...");
                 await ReadJson();
+                break;
+            case 5:
+                Console.WriteLine("Reading fake data...");
+                await ReadFakeData();
                 break;
         }
 

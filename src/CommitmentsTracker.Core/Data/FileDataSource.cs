@@ -15,7 +15,14 @@ public class FileDataSource(string filepath) : IDataSource
         // Read raw JSON
         string json = await File.ReadAllTextAsync(_filepath, cancellationToken);
 
+        var options = new JsonSerializerOptions
+        {
+          PropertyNameCaseInsensitive = true  
+        };
+        
+        Console.WriteLine(json);
+
         // Convert JSON data to objects
-        return JsonSerializer.Deserialize<List<Commitment>>(json) ?? [];
+        return JsonSerializer.Deserialize<List<Commitment>>(json, options) ?? [];
     }
 }
