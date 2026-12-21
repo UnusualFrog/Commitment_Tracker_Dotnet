@@ -54,6 +54,15 @@ async static Task AddNewRecord(string newTitle, string newStatus, string newDueD
         CancellationToken.None);
 }
 
+async static Task ReadJson()
+{
+    string filepath = "../CommitmentsTracker.Core/Data/data.json";
+    FileDataSource file = new(filepath);
+    List<Commitment> result = await file.LoadAsync(CancellationToken.None);
+
+    Console.WriteLine(result);
+}
+
 // Verifying running directory
 Console.WriteLine(
     $"Working directory: {Directory.GetCurrentDirectory()}");
@@ -111,6 +120,10 @@ while (userInput != -1)
                 string newOwnerID = Console.ReadLine();
 
                 await AddNewRecord(newTitle, newStatus, newDueDate, newOwnerID);
+                break;
+            case 4:
+                Console.WriteLine("Reading from JSON...");
+                await ReadJson();
                 break;
         }
 
