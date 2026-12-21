@@ -2,7 +2,7 @@
 using CommitmentsTracker.Core.Models;
 
 
-async static Task GetAll()
+async static Task GetAllSQL()
 {
     string connection_string =
         "Data Source=../../CommitmentsTracker.db";
@@ -20,7 +20,7 @@ async static Task GetAll()
     }
 }
 
-async static Task GetByID(int ID)
+async static Task GetByIDSQL(int ID)
 {
     string connection_string =
         "Data Source=../../CommitmentsTracker.db";
@@ -35,7 +35,7 @@ async static Task GetByID(int ID)
     Console.WriteLine($"Record Retrieved at ID {ID}: " + commitment.Title);
 }
 
-async static Task AddNewRecord(string newTitle, string newStatus, string newDueDate, string newOwnerID, string newPriority)
+async static Task AddNewRecordSQL(string newTitle, string newStatus, string newDueDate, string newOwnerID, string newPriority)
 {
     string connection_string =
         "Data Source=../../CommitmentsTracker.db";
@@ -74,6 +74,46 @@ async static Task ReadFakeData()
     Console.WriteLine(fake_data[0].Title);
 }
 
+
+async static Task GetAllData()
+{
+    CancellationTokenSource cancel = new();
+
+    string connection_string =
+        "Data Source=../../CommitmentsTracker.db";
+    string filepath = "../CommitmentsTracker.Core/Data/data.json";
+
+    // Create data source objects
+    ICommitmentRepository repository = new CommitmentRepository(connection_string);
+    FileDataSource file = new(filepath);
+    FakeDataSource ds = new();
+
+    // Create tasks 
+    Task t1 = Task.Run(() => repository.GetAllAsync(cancel.Token));
+    Task t2 = Task.Run(() =>  file.LoadAsync(cancel.Token));
+    Task t3 = Task.Run(() =>  ds.LoadAsync(cancel.Token));
+
+    Task t = Task.WhenAll(t1, t2, t3);
+
+    // Run tasks together
+    try
+    {
+        cancel.CancelAfter(5000);
+        t.Wait();
+    }
+    catch
+    {
+        if(t.Status == TaskStatus.RanToCompletion)
+        {
+            Console.WriteLine("Successfully read all data");
+        } else
+        {
+            Console.WriteLine("ERROR: Process timed out");
+        }
+    }
+
+}
+
 // Verifying running directory
 Console.WriteLine(
     $"Working directory: {Directory.GetCurrentDirectory()}");
@@ -88,6 +128,7 @@ while (userInput != -1)
     Console.WriteLine("3. Add New Commitments");
     Console.WriteLine("4. Load from JSON data");
     Console.WriteLine("5. Load from fake data");
+    Console.WriteLine("6. Get all Data");
     Console.WriteLine("");
     Console.WriteLine("Please enter a selection between 0-5: ");
     if (int.TryParse(Console.ReadLine(), out userInput))
@@ -102,7 +143,7 @@ while (userInput != -1)
                 break;
             case 1:
                 Console.WriteLine("Reading all records...");
-                await GetAll();
+                await GetAllSQL();
                 break;
             case 2:
                 int user_id = 0;
@@ -112,7 +153,7 @@ while (userInput != -1)
                     if (int.TryParse(Console.ReadLine(), out user_id))
                     {
                         Console.WriteLine("Searching for commitment with ID: " + user_id + "...");
-                        await GetByID(user_id);
+                        await GetByIDSQL(user_id);
                         user_id = -1;
                     }
                     else
@@ -134,7 +175,7 @@ while (userInput != -1)
                 Console.WriteLine("Enter an priority: ");
                 string newPriority = Console.ReadLine();
 
-                await AddNewRecord(newTitle, newStatus, newDueDate, newOwnerID, newPriority);
+                await AddNewRecordSQL(newTitle, newStatus, newDueDate, newOwnerID, newPriority);
                 break;
             case 4:
                 Console.WriteLine("Reading from JSON...");
@@ -143,6 +184,10 @@ while (userInput != -1)
             case 5:
                 Console.WriteLine("Reading fake data...");
                 await ReadFakeData();
+                break;
+            case 6:
+                Console.WriteLine("Doing all tasks...");
+                await GetAllData();
                 break;
         }
 

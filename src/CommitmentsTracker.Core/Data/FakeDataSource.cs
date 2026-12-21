@@ -6,9 +6,13 @@ public class FakeDataSource: IDataSource
 {
     public async Task<List<Commitment>> LoadAsync(CancellationToken cancellationToken)
     {
+        // Generate random delay to simulate network traffic
+        Random rnd = new();
+        int delay = rnd.Next(0,11);
+        Console.WriteLine($"Random Delay: {delay}s");
 
         await Task.Delay(
-            TimeSpan.FromSeconds(2), cancellationToken
+            TimeSpan.FromSeconds(delay), cancellationToken
         );
 
         return
