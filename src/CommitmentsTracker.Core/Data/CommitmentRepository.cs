@@ -9,10 +9,8 @@ class RowNotFoundException(int rowID) : Exception("Row not found")
     public int RowID { get; } = rowID;
 }
 
-class InvalidCommitment(int id) : Exception("Commitment contains invalid properties")
-{
-    public int id { get; } = id;
-}
+public class InvalidCommitment() : Exception("Commitment contains invalid properties")
+{}
 
 public class CommitmentRepository(string connectionString) : ICommitmentRepository
 {
